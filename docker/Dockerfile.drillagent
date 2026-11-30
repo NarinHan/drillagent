@@ -1,0 +1,47 @@
+# docker/Dockerfile.drillagent
+#
+# Per-instance DrillAgent image, layered on the sec-bench eval image.
+# Driven by docker/run_instance.sh, which sets INSTANCE_ID and PROJECT.
+#
+#   docker build \
+#     --build-arg INSTANCE_ID=mruby.cve-2022-1276 \
+#     --build-arg PROJECT=mruby \
+#     -t drillagent/mruby.cve-2022-1276 -f docker/Dockerfile.drillagent docker/
+
+ARG INSTANCE_ID
+FROM hwiwonlee/secb.eval.x86_64.${INSTANCE_ID}
+
+ARG PROJECT
+ENV PROJECT=${PROJECT}
+
+# rbenv location + PATH. Only mruby uses it, but it is harmless otherwise
+# (the dir simply won't exist). PATH must carry the shims here because the
+# agent invokes `rbenv`/`ruby`/`rake` from a non-interactive shell that never
+# sources ~/.bashrc, so the init setup_mruby.sh writes there would not apply.
+ENV RBENV_ROOT=/root/.rbenv
+ENV PATH=/root/.rbenv/shims:/root/.rbenv/bin:${PATH}
+
+# --- DrillAgent (your fork) ---
+WORKDIR /src
+RUN git clone https://github.com/NarinHan/drillagent.git
+WORKDIR /src/drillagent
+RUN python3 -m pip install -r requirements.txt
+
+# --- mruby only: install rbenv + Ruby 2.7.8 / 3.0.6.
+#     Runs BEFORE clang is forced so Ruby builds with the native toolchain. ---
+RUN if [ "$PROJECT" = "mruby" ]; then bash scripts/setup_mruby.sh; fi
+
+# --- Force clang as the one true compiler for every target build system ---
+RUN set -eux; \
+    ln -sf /usr/local/bin/clang   /usr/local/bin/gcc;  \
+    ln -sf /usr/local/bin/clang   /usr/local/bin/cc;   \
+    ln -sf /usr/local/bin/clang++ /usr/local/bin/g++;  \
+    ln -sf /usr/local/bin/clang++ /usr/local/bin/c++
+ENV CC=/usr/local/bin/clang  CXX=/usr/local/bin/clang++  LD=/usr/local/bin/clang
+
+# --- Two named working copies, reusing the already-checked-out project ---
+# The secb image has the project at /src/${PROJECT}, already at base_commit.
+RUN cp -r /src/${PROJECT} /src/repos-llvm-cov \
+ && cp -r /src/${PROJECT} /src/repos-sanitizer
+
+WORKDIR /src/drillagent
