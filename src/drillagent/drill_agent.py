@@ -505,6 +505,7 @@ class DrillAgent:
             if check_saninstr_binary_exists(saninstr_repo_path, actual_bin_rel_path):
                 self.logger.info(f"Created qualified sanitizer-instrumented binary! \n{33*' '}{saninstr_repo_path}/{actual_bin_rel_path}")
             else:
+                diagnose_instr_binary(self.logger, saninstr_repo_path, actual_bin_rel_path, "__sanitizer")
                 self.logger.error(f"  Failed to create qualified sanitizer-instrumented binary at expected path: \n{saninstr_repo_path}/{actual_bin_rel_path}")
                 self.errors.append(f"Sanitizer instrumentation failed: Qualified binary not found after build.")
                 # exit(1) # For debug
@@ -531,6 +532,7 @@ class DrillAgent:
             if check_llvmcov_binary_exists(target_repo_path, actual_bin_rel_path):
                 self.logger.info(f"Created qualified coverage-instrumented binary! \n{33*' '}{target_repo_path}/{actual_bin_rel_path}")
             else:
+                diagnose_instr_binary(self.logger, target_repo_path, actual_bin_rel_path, "__llvm_profile")
                 self.logger.error(f"  Failed to create qualified coverage-instrumented binary at expected path: \n{target_repo_path}/{actual_bin_rel_path}")
                 self.errors.append(f"Coverage instrumentation failed: Qualified binary not found after build.")
                 # exit(2) # For debug

@@ -433,3 +433,23 @@ def switch_ruby_version(version: str = "3.0.6") -> Tuple[bool, str]:
     except Exception as e:
         error_msg = f"Unexpected error: {str(e)}"
         return False, error_msg
+
+
+def diagnose_instr_binary(logger, repo_path, binary_rel_path, symbol):
+    """Log why an instrumentation binary did or did not qualify (debugging aid)."""
+    bpath = Path(repo_path) / binary_rel_path
+    logger.error(f"  [diagnose] expected: {bpath} | exists: {bpath.exists()}")
+    try:
+        if bpath.exists():
+            cnt = subprocess.run(f'strings "{bpath}" | grep -c "{symbol}"',
+                                 shell=True, capture_output=True, text=True, timeout=20)
+            comp = subprocess.run(f'strings "{bpath}" | grep -iE "clang version|GCC: \\(" | sort -u | head -3',
+                                  shell=True, capture_output=True, text=True, timeout=20)
+            logger.error(f"  [diagnose] '{symbol}' count: {cnt.stdout.strip()} | compiler: {comp.stdout.strip() or 'unknown'}")
+        else:
+            name = os.path.basename(binary_rel_path)
+            found = subprocess.run(['find', str(repo_path), '-type', 'f', '-name', name],
+                                   capture_output=True, text=True, timeout=20)
+            logger.error(f"  [diagnose] candidates named '{name}':\n{found.stdout.strip() or '(none found)'}")
+    except Exception as e:
+        logger.error(f"  [diagnose] inspection failed: {e}")

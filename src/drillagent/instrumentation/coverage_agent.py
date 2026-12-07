@@ -223,7 +223,30 @@ LDFLAGS="${{LDFLAGS:-}}"
         elif re.search(r'(mini)?rake', modified.lower()):
             # Rake/minirake builds
             rake_pattern = r'(\n\s*)((?:\./)?(?:mini)?rake(?:\s+\w+)?)'
-            if re.search(rake_pattern, modified, re.IGNORECASE):
+            if self.project_name.lower() == "mruby":
+                # mruby's rake reads build flags from build_config.rb, not from
+                # $CFLAGS/$LDFLAGS, so exporting them is a no-op. Write a config
+                # that forces the coverage flags onto the compiler AND linker,
+                # and point MRUBY_CONFIG at it before rake.
+                def _mruby_cov(m):
+                    indent, rake = m.group(1), m.group(2)
+                    return (
+                        f"{indent}mkdir -p build_config"
+                        f"{indent}cat > build_config/secb_instr.rb <<'MRBEOF'\n"
+                        "MRuby::Build.new do |conf|\n"
+                        "  conf.toolchain :gcc\n"
+                        "  conf.enable_test\n"
+                        "  conf.gembox 'default'\n"
+                        f"  conf.cc.flags.concat %w[{self.cov_compile_flags}]\n"
+                        f"  conf.cxx.flags.concat %w[{self.cov_compile_flags}]\n"
+                        f"  conf.linker.flags.concat %w[{self.cov_link_flags}]\n"
+                        "end\n"
+                        "MRBEOF"
+                        f"{indent}export MRUBY_CONFIG=build_config/secb_instr.rb"
+                        f"{indent}{rake}"
+                    )
+                modified = re.sub(rake_pattern, _mruby_cov, modified, count=1, flags=re.IGNORECASE)
+            elif re.search(rake_pattern, modified, re.IGNORECASE):
                 modified = re.sub(
                     rake_pattern,
                     r'\1export CC=clang\n\1export CXX=clang++\n\1export CFLAGS="$COV_CFLAGS $CFLAGS"\n\1export CXXFLAGS="$COV_CFLAGS $CXXFLAGS"\n\1export LDFLAGS="$COV_LDFLAGS $LDFLAGS"\n\1\2',
