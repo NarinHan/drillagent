@@ -175,7 +175,7 @@ LDFLAGS="${{LDFLAGS:-}}"
         )
         
         # Inject flags based on build system (using contains_in_non_comment_lines to ignore comments)
-        if contains_in_non_comment_lines(modified, 'configure'):
+        if self.project_name.lower() != "mruby" and contains_in_non_comment_lines(modified, 'configure'):
             # Check for custom configure flags patterns
             has_extra_cflags = '--extra-cflags' in modified or '--extra-ldflags' in modified
             if has_extra_cflags:
@@ -206,14 +206,14 @@ LDFLAGS="${{LDFLAGS:-}}"
                     r'\nexport CFLAGS="${CFLAGS//-fno-use-cxa-atexit/}"\n\1CC=clang CXX=clang++ CFLAGS="$COV_CFLAGS $CFLAGS" CXXFLAGS="$COV_CFLAGS $CXXFLAGS" LDFLAGS="$COV_LDFLAGS $LDFLAGS" ./configure\3',
                     modified
                 )
-        elif contains_in_non_comment_lines(modified, 'autogen.sh'):
+        elif self.project_name.lower() != "mruby" and contains_in_non_comment_lines(modified, 'autogen.sh'):
             # autogen.sh without explicit configure - inject flags before autogen.sh
             modified = re.sub(
                 r'(\n\s*)(\./autogen\.sh)(\s|$)',
                 r'\1CC=clang CXX=clang++ CFLAGS="$COV_CFLAGS $CFLAGS" CXXFLAGS="$COV_CFLAGS $CXXFLAGS" LDFLAGS="$COV_LDFLAGS $LDFLAGS" \2\3',
                 modified
             )
-        elif contains_in_non_comment_lines(modified, 'cmake'):
+        elif self.project_name.lower() != "mruby" and contains_in_non_comment_lines(modified, 'cmake'):
             # CMake builds
             modified = re.sub(
                 r'(\n\s*)(cmake\s)',

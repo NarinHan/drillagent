@@ -621,6 +621,16 @@ class DrillAgent:
 
     def _update_actual_binary_path(self, target_repo_path: str) -> None:
         # IMPORTANT: This should only be called AFTER basic vuln analysis and the compilation.
+        # mruby always builds its interpreter at build/host/bin/mruby; secb's repro
+        # command is a placeholder ("ruby ...") that misleads binary detection.
+        if self.config.project_name and self.config.project_name.lower() == "mruby":
+            if self.vulnerability_info.actual_binary_path != "build/host/bin/mruby":
+                self.vulnerability_info.binary_path = "build/host/bin/mruby"
+                self.vulnerability_info.actual_binary_path = "build/host/bin/mruby"
+                if self.vuln_agent:
+                    self.vuln_agent.store_to_cache()
+            self.logger.info("\u2713 Actual binary path (mruby override): build/host/bin/mruby")
+            return
         if len(self.vulnerability_info.actual_binary_path) == 0: # Examine if we already have the reliable actual binary path from cache.
             program_abs_path = os.path.join(target_repo_path, self.vulnerability_info.binary_path)
             if is_text_file(program_abs_path): # Examine if the "binary_path" is actually a text script file.
