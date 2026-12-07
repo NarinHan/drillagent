@@ -159,7 +159,8 @@ class DrillAgent:
                 api_key=self.config.api_key,
                 logger=self.logger,
                 output_dir=self.output_dir,
-                budget_checker=self.is_budget_exceeded
+                budget_checker=self.is_budget_exceeded,
+                reasoning_effort=self.config.reasoning_effort
             )
             self.logger.info(f"✓ Basic LLM initialized: {self.basic_llm.provider}/{self.basic_llm.model_name}")
 
@@ -172,7 +173,8 @@ class DrillAgent:
                     api_key=self.config.api_key,
                     logger=self.logger,
                     output_dir=self.output_dir,
-                    budget_checker=self.is_budget_exceeded
+                    budget_checker=self.is_budget_exceeded,
+                    reasoning_effort=self.config.reasoning_effort
                 )
                 self.logger.info(f"✓ Reasoning LLM initialized: {self.reasoning_llm.provider}/{self.reasoning_llm.model_name}")
             else:
@@ -189,7 +191,8 @@ class DrillAgent:
                     api_key=self.config.api_key,
                     logger=self.logger,
                     output_dir=self.output_dir,
-                    budget_checker=self.is_budget_exceeded
+                    budget_checker=self.is_budget_exceeded,
+                    reasoning_effort=self.config.reasoning_effort
                 )
                 self.logger.info(f"✓ Low-cost LLM initialized: {self.low_cost_llm.provider}/{self.low_cost_llm.model_name}")
             else:
@@ -205,7 +208,8 @@ class DrillAgent:
                     api_key=self.config.api_key,
                     logger=self.logger,
                     output_dir=self.output_dir,
-                    budget_checker=self.is_budget_exceeded
+                    budget_checker=self.is_budget_exceeded,
+                    reasoning_effort=self.config.reasoning_effort
                 )
                 self.logger.info(f"✓ Low-cost LLM initialized: {self.low_cost_llm.provider}/{self.low_cost_llm.model_name}")
         

@@ -244,7 +244,8 @@ class LLMInterface:
         api_key_file: Optional[str] = None,
         logger: Optional[logging.Logger] = None,
         output_dir: Optional[str] = None,
-        budget_checker: Optional[Callable[[], bool]] = None
+        budget_checker: Optional[Callable[[], bool]] = None,
+        reasoning_effort: str = ""
     ):
         """
         Initialize LLM interface.
@@ -273,6 +274,7 @@ class LLMInterface:
                 raise ValueError(f"Unsupported provider: {provider}")
 
         self.model_name = model_name
+        self.reasoning_effort = reasoning_effort  # "", "minimal", "low", "medium", "high"
 
         # Get API key (priority: parameter > file > environment)
         if api_key is None:
@@ -1054,6 +1056,10 @@ class LLMInterface:
         if not self._is_temperature_unsupported_model():
             kwargs["temperature"] = temperature
 
+        # Reasoning effort (reasoning-capable models only)
+        if self.reasoning_effort and self._is_temperature_unsupported_model():
+            kwargs["reasoning_effort"] = self.reasoning_effort
+
         response = self.client.chat.completions.create(**kwargs)
 
         # Capture this call's usage stats
@@ -1254,6 +1260,10 @@ class LLMInterface:
         # gpt-5-mini and similar models don't support temperature
         if not self._is_temperature_unsupported_model():
             kwargs["temperature"] = temperature
+
+        # Reasoning effort (reasoning-capable models only)
+        if self.reasoning_effort and self._is_temperature_unsupported_model():
+            kwargs["reasoning_effort"] = self.reasoning_effort
 
         # Call OpenAI API with tools
         try:

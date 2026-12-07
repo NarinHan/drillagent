@@ -35,6 +35,7 @@ class AgentConfig:
     # More specific model configurations.
     reasoning_model : tuple = ("", "") # (provider, model name)
     low_cost_model  : tuple = ("", "") # (provider, model name)
+    reasoning_effort: str = ""         # "", "minimal", "low", "medium", "high" (reasoning models only)
 
     # 
     # Ablation options

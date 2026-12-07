@@ -160,6 +160,13 @@ Examples:
         '--low-cost-model',
         help='Low-cost model in format "provider:model_name" (e.g., "openai:gpt-4.5-turbo-2025-04-09")'
     )
+    parser.add_argument(
+        '--reasoning-effort',
+        choices=['minimal', 'low', 'medium', 'high'],
+        default=None,
+        help='Reasoning effort for reasoning-capable models (e.g., gpt-6-luna, o3). '
+             'Ignored by models that do not support it.'
+    )
 
     # Dataset configuration
     parser.add_argument(
@@ -333,6 +340,7 @@ def main():
         api_key=api_key,
         reasoning_model=reasoning_model,
         low_cost_model=low_cost_model,
+        reasoning_effort=args.reasoning_effort or "",
 
         # Ablation options
         disable_program_instrumentation=args.disable_instrumentation,
