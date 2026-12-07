@@ -1266,9 +1266,12 @@ class LLMInterface:
         if not self._is_temperature_unsupported_model():
             kwargs["temperature"] = temperature
 
-        # NOTE: reasoning_effort is intentionally NOT sent on the tool-calling path.
         # gpt-6-luna (and similar) reject "function tools with reasoning_effort" on
-        # /v1/chat/completions; it is only honored on the no-tools generate() path.
+        # /v1/chat/completions unless reasoning_effort == 'none'. Omitting it is NOT
+        # enough (the model applies a default effort), so force 'none' on the
+        # tool-calling path. User-set effort still applies to no-tools generate().
+        if "gpt-6" in self.model_name.lower():
+            kwargs["reasoning_effort"] = "none"
 
         # Call OpenAI API with tools
         try:
