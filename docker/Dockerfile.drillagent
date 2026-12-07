@@ -28,8 +28,11 @@ WORKDIR /src/drillagent
 RUN python3 -m pip install -r requirements.txt
 
 # --- mruby only: install rbenv + Ruby 2.7.8 / 3.0.6.
-#     Runs BEFORE clang is forced so Ruby builds with the native toolchain. ---
-RUN if [ "$PROJECT" = "mruby" ]; then bash scripts/setup_mruby.sh; fi
+#     Force gcc for the Ruby build: Ruby is just a build tool for mruby's rake
+#     (it is not instrumented), and old Ruby won't compile under the base image's
+#     clang default ([[maybe_unused]] strictness). The mruby TARGET is still
+#     built with clang, forced below. ---
+RUN if [ "$PROJECT" = "mruby" ]; then CC=gcc CXX=g++ bash scripts/setup_mruby.sh; fi
 
 # --- Force clang as the one true compiler for every target build system ---
 RUN set -eux; \

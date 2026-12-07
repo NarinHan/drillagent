@@ -154,6 +154,7 @@ rm -rf results/workspace/<id>
 | `temperature does not support 0.3 ... Only the default (1)` | The model doesn't accept custom temperature and isn't recognized by `_is_temperature_unsupported_model()`. | Add the model/keyword there in the fork, push, rebuild. |
 | `Root cause analysis failed: ...` replays an old error | A failed Phase-1 result is cached in `workspace/<id>/cache_drillagent/`. | Re-run with `--force-clear-cache`. |
 | `Qualified binary not found after build` (sanitizer/coverage) | Binary built but lacks `__sanitizer` / `__llvm_profile`, usually wrong compiler. | Clang forcing in the image fixes this; if it persists, check the binary with `strings <bin> \| grep -c __sanitizer` (or `__llvm_profile`). |
+| `maybe_unused attribute cannot be applied` during `setup_mruby.sh` | Old Ruby (2.7.8/3.0.6) compiled with the base image's clang default. | Dockerfile builds Ruby with `CC=gcc CXX=g++` (Ruby is only mruby's build tool); ensure gcc is present (`build-essential`). |
 | `git ... returned non-zero exit status 128` | `--repo-path` isn't a git working tree. | Point it at the actual checkout, not a parent dir (the Dockerfile handles this). |
 
 ## Scaling to many instances
