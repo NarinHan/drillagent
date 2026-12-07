@@ -35,11 +35,13 @@ class CrashTriggerAgent:
         # The outermost-loop counters.
         self.current_trigger_iteration = 0
         # Control test case generation turns.
+        # Outer attempts are bounded by the dollar budget (config.max_budget_usd),
+        # not a fixed count; this high value is only a safety ceiling.
         if self.config.model_provider.lower() == "claude":
-            self.max_trigger_iterations = 6 # Also need to save money here...
+            self.max_trigger_iterations = 1000
             self.max_generation_turns   = 4 # Larger turns will cause input context explosion.
         else:
-            self.max_trigger_iterations = 8
+            self.max_trigger_iterations = 1000
             self.max_generation_turns   = 6
 
         # Input files. (three files should be enough)
@@ -145,6 +147,11 @@ class CrashTriggerAgent:
             self.logger.debug("\n" + "=" * 60)
             self.logger.info(f"  [CrashTriggerAgent] Iteration {iteration}/{self.max_trigger_iterations}")
             self.current_trigger_iteration = iteration
+
+            # Stop as soon as the dollar budget is reached, instead of at a fixed count.
+            if self.drill_agent.is_budget_exceeded():
+                self.logger.info(f"  [CrashTriggerAgent] Budget reached (${self.drill_agent.get_current_total_cost():.4f} / ${self.drill_agent.config.max_budget_usd:.2f}); stopping at iteration {iteration}.")
+                break
 
             # Create round directory.
             round_dir = self._get_round_dir(self.current_trigger_iteration)

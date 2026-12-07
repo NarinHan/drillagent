@@ -42,11 +42,13 @@ class PathExplorationAgent:
         # The outermost-loop counters:
         self.current_exp_iteration = 0
         # Control test case generation turns.
+        # Outer attempts are bounded by the dollar budget (config.max_budget_usd),
+        # not a fixed count; this high value is only a safety ceiling.
         if self.config.model_provider.lower() == "claude":
-            self.max_exp_iterations   = 4 # Also limit large iteration number (8->4) for claude model
+            self.max_exp_iterations   = 1000
             self.max_generation_turns = 5 # Larger turns will cause input context explosion.
         else:
-            self.max_exp_iterations   = 8
+            self.max_exp_iterations   = 1000
             self.max_generation_turns = 6
 
         # For coverage collection
@@ -108,6 +110,11 @@ class PathExplorationAgent:
             print("")
             self.logger.info(f"[PathExplorationAgent] Iteration {iteration}/{self.max_exp_iterations}")
             self.current_exp_iteration = iteration
+
+            # Stop as soon as the dollar budget is reached, instead of at a fixed count.
+            if self.drill_agent.is_budget_exceeded():
+                self.logger.info(f"  [PathExplorationAgent] Budget reached (${self.drill_agent.get_current_total_cost():.4f} / ${self.drill_agent.config.max_budget_usd:.2f}); stopping at iteration {iteration}.")
+                break
 
             # Prepare: Create roundN subdirectory and clear its contents
             round_dir = self._get_round_dir(self.current_exp_iteration)
