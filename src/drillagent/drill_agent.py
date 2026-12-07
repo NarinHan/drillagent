@@ -631,6 +631,11 @@ class DrillAgent:
                     self.vuln_agent.store_to_cache()
             self.logger.info("\u2713 Actual binary path (mruby override): build/host/bin/mruby")
             return
+        # Normalize Docker-absolute binary paths (e.g. "/src/<project>/bin/...") to
+        # repo-relative, so they join correctly with the instrumented repo path. The
+        # vuln-analysis LLM sometimes returns the absolute container path instead.
+        self.vulnerability_info.binary_path = re.sub(r'^/src/[^/]+/', '', self.vulnerability_info.binary_path or '')
+        self.vulnerability_info.actual_binary_path = re.sub(r'^/src/[^/]+/', '', self.vulnerability_info.actual_binary_path or '')
         if len(self.vulnerability_info.actual_binary_path) == 0: # Examine if we already have the reliable actual binary path from cache.
             program_abs_path = os.path.join(target_repo_path, self.vulnerability_info.binary_path)
             if is_text_file(program_abs_path): # Examine if the "binary_path" is actually a text script file.
