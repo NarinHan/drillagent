@@ -167,6 +167,12 @@ Examples:
         help='Reasoning effort for reasoning-capable models (e.g., gpt-6-luna, o3). '
              'Ignored by models that do not support it.'
     )
+    parser.add_argument(
+        '--max-budget',
+        type=float,
+        default=1.5,
+        help='Max spend in USD per instance before the agent stops (default: 1.5).'
+    )
 
     # Dataset configuration
     parser.add_argument(
@@ -356,7 +362,8 @@ def main():
         work_dir=work_dir,
         output_dir=output_dir,
         verbose=not args.no_verbose,
-        force_clear_cache=args.force_clear_cache
+        force_clear_cache=args.force_clear_cache,
+        max_budget_usd=args.max_budget
     )
 
     # Create output directories

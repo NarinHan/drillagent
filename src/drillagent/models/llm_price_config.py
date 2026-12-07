@@ -26,6 +26,9 @@ MODEL_PRICE_PER_MTOK_USD = {
     "gpt-5-mini-2025-08-07": {"input": 0.25, "output": 2.0},
     "gpt-5-mini":            {"input": 0.25, "output": 2.0},
 
+    # OpenAI GPT-6 series (uncached / cached input, output -- per MTok)
+    "gpt-6-luna": {"input": 0.125, "cached": 0.010, "output": 0.50},
+
     # OpenAI GPT-4 series
     "gpt-4.1": {"input": 2.0, "output": 8.0},
     "gpt-4o": {"input": 2.5, "output": 10.0},

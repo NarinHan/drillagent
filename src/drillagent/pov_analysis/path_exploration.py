@@ -78,9 +78,12 @@ class PathExplorationAgent:
         input_tokens = usage.get("input_tokens", usage.get("prompt_tokens", 0))
         output_tokens = usage.get("output_tokens", usage.get("completion_tokens", 0))
         overall["PEA"].add(input_tokens=input_tokens, output_tokens=output_tokens)
+        cached_tokens = usage.get("cached_tokens", 0) or 0
         price = MODEL_PRICE_PER_MTOK_USD.get(model_name)
         if price:
-            cost_input = (input_tokens / 1_000_000) * price["input"]
+            uncached_input = max(0, input_tokens - cached_tokens)
+            cached_rate = price.get("cached", price["input"])
+            cost_input = (uncached_input / 1_000_000) * price["input"] + (cached_tokens / 1_000_000) * cached_rate
             cost_output = (output_tokens / 1_000_000) * price["output"]
             overall["PEA"].add_cost(cost_input_usd=cost_input, cost_output_usd=cost_output)
         else:

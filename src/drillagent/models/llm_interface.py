@@ -84,6 +84,7 @@ class UsageStats: # For run_agent_loop local usage
     total_tokens: int = 0
     prompt_tokens: int = 0
     completion_tokens: int = 0
+    cached_tokens: int = 0
     api_calls:  int = 0
     tool_calls: int = 0 # TODO
 
@@ -97,12 +98,14 @@ class UsageStats: # For run_agent_loop local usage
         # Here we handle both OpenAI and Claude naming conventions
         self.prompt_tokens += usage_data.get('input_tokens', 0) or usage_data.get('prompt_tokens', 0)
         self.completion_tokens += usage_data.get('output_tokens', 0) or usage_data.get('completion_tokens', 0)
+        self.cached_tokens += usage_data.get('cached_tokens', 0) or 0
 
     def to_dict(self) -> Dict[str, int]:
         return {
             'total_tokens': self.total_tokens,
             'prompt_tokens': self.prompt_tokens,
             'completion_tokens': self.completion_tokens,
+            'cached_tokens': self.cached_tokens,
             'api_calls': self.api_calls
         }
 
@@ -1065,9 +1068,11 @@ class LLMInterface:
         # Capture this call's usage stats
         current_call_usage = None
         if hasattr(response, 'usage') and response.usage:
+            _ptd = getattr(response.usage, 'prompt_tokens_details', None)
             current_call_usage = {
                 'prompt_tokens': response.usage.prompt_tokens,
                 'completion_tokens': response.usage.completion_tokens,
+                'cached_tokens': (getattr(_ptd, 'cached_tokens', 0) if _ptd else 0) or 0,
                 'total_tokens': response.usage.total_tokens
             }
             # LHY: Output response.usage for debugging
@@ -1281,9 +1286,11 @@ class LLMInterface:
         # Capture this call's usage stats
         current_call_usage = None
         if hasattr(response, 'usage') and response.usage:
+            _ptd = getattr(response.usage, 'prompt_tokens_details', None)
             current_call_usage = {
                 'prompt_tokens': response.usage.prompt_tokens,
                 'completion_tokens': response.usage.completion_tokens,
+                'cached_tokens': (getattr(_ptd, 'cached_tokens', 0) if _ptd else 0) or 0,
                 'total_tokens': response.usage.total_tokens
             }
             # LHY: Output response.usage for debugging
