@@ -82,13 +82,13 @@ class SanitizerInstrumentAgent(BaseInstrAgent):
             # Replace "cd /src/mruby" with ""
             basic_build_cmds = re.sub(r'cd\s+/src/\S+', '', basic_build_cmds)
 
-            # Step 1: Inject sanitizer flags into build commands
-            if "-fsanitize=" not in basic_build_cmds:
-                modified_commands = self._inject_sanitizer_flags(basic_build_cmds)
-                self.logger.info(f"Sanitizer flags ({self.sanitizer_type}) injected into build commands.")
-            else:
-                modified_commands = basic_build_cmds
-                self.logger.info(f"Sanitizer flags already present in build commands. Skipping injection.")
+            # Step 1: Inject sanitizer flags into build commands.
+            # Always inject: a build_sh may carry -fsanitize only inside a
+            # "${CFLAGS:-...}" default that does NOT fire when CFLAGS is already set in
+            # the container, so its textual presence can't be trusted. Injection splices
+            # the flags into --extra-cflags/ldflags (or the build tool) directly.
+            modified_commands = self._inject_sanitizer_flags(basic_build_cmds)
+            self.logger.info(f"Sanitizer flags ({self.sanitizer_type}) injected into build commands.")
 
             # Step 2: Prepare build environment
             build_env_vars = os.environ.copy()
