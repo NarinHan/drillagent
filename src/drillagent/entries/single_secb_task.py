@@ -162,7 +162,7 @@ Examples:
     )
     parser.add_argument(
         '--reasoning-effort',
-        choices=['minimal', 'low', 'medium', 'high'],
+        choices=['none', 'minimal', 'low', 'medium', 'high'],
         default=None,
         help='Reasoning effort for reasoning-capable models (e.g., gpt-6-luna, o3). '
              'Ignored by models that do not support it.'
