@@ -180,6 +180,13 @@ Examples:
         help='Override inner LLM turns per test-case generation (default: per-model, 5-6). '
              'Higher = more reasoning per attempt (watch context size).'
     )
+    parser.add_argument(
+        '--max-outer-iterations',
+        type=int,
+        default=None,
+        help='Cap on outer attempts per phase (path exploration / crash triggering). '
+             'Default is a high safety ceiling; the dollar budget normally stops first.'
+    )
 
     # Dataset configuration
     parser.add_argument(
@@ -371,7 +378,8 @@ def main():
         verbose=not args.no_verbose,
         force_clear_cache=args.force_clear_cache,
         max_budget_usd=args.max_budget,
-        max_generation_turns=args.max_generation_turns or 0
+        max_generation_turns=args.max_generation_turns or 0,
+        max_outer_iterations=args.max_outer_iterations or 0
     )
 
     # Create output directories

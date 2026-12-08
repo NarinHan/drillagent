@@ -58,6 +58,7 @@ class AgentConfig:
     # 2025.12.30: Currently not put into use.
     max_iterations: int = 10
     max_generation_turns: int = 0  # 0 = per-agent provider default; >0 overrides inner turns per generation
+    max_outer_iterations: int = 0  # 0 = default safety ceiling (1000); >0 caps outer attempts per phase
     timeout: int = 1200  # in seconds # 20mins
 
     # 

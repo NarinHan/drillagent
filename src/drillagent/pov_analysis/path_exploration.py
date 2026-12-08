@@ -53,6 +53,9 @@ class PathExplorationAgent:
         # Optional CLI override of inner turns per test-case generation.
         if getattr(self.config, "max_generation_turns", 0):
             self.max_generation_turns = self.config.max_generation_turns
+        # Optional CLI override of the outer-attempt safety ceiling.
+        if getattr(self.config, "max_outer_iterations", 0):
+            self.max_exp_iterations = self.config.max_outer_iterations
 
         # For coverage collection
         binary_abs_path = os.path.abspath(os.path.join(
