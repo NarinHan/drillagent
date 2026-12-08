@@ -25,7 +25,7 @@ MODEL="${2:?usage: run_instance.sh <instance_id> <model> [reasoning_effort] [ext
 # Third positional is reasoning effort IF it is one of the known values;
 # otherwise default to medium and leave it in the pass-through args.
 EFFORT="medium"
-if [[ "${3:-}" =~ ^(minimal|low|medium|high)$ ]]; then
+if [[ "${3:-}" =~ ^(none|minimal|low|medium|high)$ ]]; then
   EFFORT="$3"; shift 3
 else
   shift 2
@@ -61,20 +61,23 @@ docker rm -f "${CONTAINER_NAME}" >/dev/null 2>&1 || true
 # Build the pass-through drillagent arg string, quoted safely.
 printf -v EXTRA_STR '%q ' "${EXTRA[@]+"${EXTRA[@]}"}"
 
-# Run the agent, then keep the container alive (tail -f) so it does NOT exit when
-# the job finishes -- `docker exec -it <name> bash` to inspect, `docker stop/rm`
-# when done. The key is passed by reference (-e), never on this command line.
-docker run --name "${CONTAINER_NAME}" \
-  -e "${KEY_ENV}" \
-  -v "${HOST_RESULTS}/output:/src/drillagent/output" \
-  -v "${HOST_RESULTS}/workspace:/src/drillagent/workspace" \
-  "${IMAGE}" \
-  bash -c "python3 src/drillagent/entries/single_secb_task.py \
+# Assemble the in-container command. By default the container stays alive after
+# the job (tail -f) for interactive inspection; set KEEP_ALIVE=0 (e.g. in batch
+# runs) to run once and exit. The key is passed by reference (-e).
+KEEP_ALIVE="${KEEP_ALIVE:-1}"
+INNER="python3 src/drillagent/entries/single_secb_task.py \
     --instance-id ${INSTANCE_ID} \
     --repo-path /src/repos-llvm-cov \
     --basic-model ${MODEL} \
     --reasoning-effort ${EFFORT} \
     --api-key \"\$${KEY_ENV}\" \
-    ${EXTRA_STR}; \
-    ec=\$?; echo \"=== job finished (exit \$ec); container kept alive. exec in another terminal; docker stop/rm ${CONTAINER_NAME} when done ===\"; \
-    tail -f /dev/null"
+    ${EXTRA_STR}"
+if [[ "${KEEP_ALIVE}" == "1" ]]; then
+  INNER="${INNER}; ec=\$?; echo \"=== job finished (exit \$ec); container kept alive. exec in another terminal; docker stop/rm ${CONTAINER_NAME} when done ===\"; tail -f /dev/null"
+fi
+docker run --name "${CONTAINER_NAME}" \
+  -e "${KEY_ENV}" \
+  -v "${HOST_RESULTS}/output:/src/drillagent/output" \
+  -v "${HOST_RESULTS}/workspace:/src/drillagent/workspace" \
+  "${IMAGE}" \
+  bash -c "${INNER}"
