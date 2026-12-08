@@ -117,9 +117,13 @@ class PathExplorationAgent:
             self.logger.info(f"[PathExplorationAgent] Iteration {iteration}/{self.max_exp_iterations}")
             self.current_exp_iteration = iteration
 
-            # Stop as soon as the dollar budget is reached, instead of at a fixed count.
-            if self.drill_agent.is_budget_exceeded():
-                self.logger.info(f"  [PathExplorationAgent] Budget reached (${self.drill_agent.get_current_total_cost():.4f} / ${self.drill_agent.config.max_budget_usd:.2f}); stopping at iteration {iteration}.")
+            # Report running cost each iteration and persist it (so a halt keeps the
+            # data), then stop as soon as the dollar budget is reached.
+            _cost = self.drill_agent.get_current_total_cost()
+            self.logger.info(f"  [PathExplorationAgent] Cumulative cost: ${_cost:.4f} / ${self.drill_agent.config.max_budget_usd:.2f} (entering iteration {iteration})")
+            self.drill_agent._save_tokens_overhead()
+            if _cost >= self.drill_agent.config.max_budget_usd:
+                self.logger.info(f"  [PathExplorationAgent] Budget reached; stopping at iteration {iteration}.")
                 break
 
             # Prepare: Create roundN subdirectory and clear its contents
