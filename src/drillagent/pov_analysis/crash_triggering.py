@@ -43,6 +43,9 @@ class CrashTriggerAgent:
         else:
             self.max_trigger_iterations = 1000
             self.max_generation_turns   = 6
+        # Optional CLI override of inner turns per test-case generation.
+        if getattr(self.config, "max_generation_turns", 0):
+            self.max_generation_turns = self.config.max_generation_turns
 
         # Input files. (three files should be enough)
         self.useful_testcase_paths  = []  # List of file paths to useful test cases from path exploration.

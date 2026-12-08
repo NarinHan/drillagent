@@ -173,6 +173,13 @@ Examples:
         default=1.5,
         help='Max spend in USD per instance before the agent stops (default: 1.5).'
     )
+    parser.add_argument(
+        '--max-generation-turns',
+        type=int,
+        default=None,
+        help='Override inner LLM turns per test-case generation (default: per-model, 5-6). '
+             'Higher = more reasoning per attempt (watch context size).'
+    )
 
     # Dataset configuration
     parser.add_argument(
@@ -363,7 +370,8 @@ def main():
         output_dir=output_dir,
         verbose=not args.no_verbose,
         force_clear_cache=args.force_clear_cache,
-        max_budget_usd=args.max_budget
+        max_budget_usd=args.max_budget,
+        max_generation_turns=args.max_generation_turns or 0
     )
 
     # Create output directories

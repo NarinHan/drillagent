@@ -57,6 +57,7 @@ class AgentConfig:
     max_budget_usd: float = 2.5  # Maximum budget in USD for a single analysis run
     # 2025.12.30: Currently not put into use.
     max_iterations: int = 10
+    max_generation_turns: int = 0  # 0 = per-agent provider default; >0 overrides inner turns per generation
     timeout: int = 1200  # in seconds # 20mins
 
     # 

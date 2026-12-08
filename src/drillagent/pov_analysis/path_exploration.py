@@ -50,6 +50,9 @@ class PathExplorationAgent:
         else:
             self.max_exp_iterations   = 1000
             self.max_generation_turns = 6
+        # Optional CLI override of inner turns per test-case generation.
+        if getattr(self.config, "max_generation_turns", 0):
+            self.max_generation_turns = self.config.max_generation_turns
 
         # For coverage collection
         binary_abs_path = os.path.abspath(os.path.join(
