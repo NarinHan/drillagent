@@ -94,11 +94,19 @@ run_one() {
     echo "[$(date '+%F %T')] SKIP $inst - no budget configured for project '$proj'"
     return 0
   fi
+  local log="${BATCH_LOG_DIR}/${inst}.log" rc
   echo "[$(date '+%F %T')] START $inst (project=$proj budget=\$$budget)"
-  KEEP_ALIVE=0 "${SCRIPT_DIR}/run_instance.sh" "$inst" "$MODEL" "$EFFORT" \
-      --max-budget "$budget" --max-inner-iterations "$MAX_INNER" \
-      >"${BATCH_LOG_DIR}/${inst}.log" 2>&1
-  local rc=$?
+  if [[ "${STREAM:-0}" == "1" ]]; then
+    # single-group mode: stream to the terminal AND save to the per-instance log
+    KEEP_ALIVE=0 "${SCRIPT_DIR}/run_instance.sh" "$inst" "$MODEL" "$EFFORT" \
+        --max-budget "$budget" --max-inner-iterations "$MAX_INNER" 2>&1 | tee "$log"
+    rc=${PIPESTATUS[0]}
+  else
+    KEEP_ALIVE=0 "${SCRIPT_DIR}/run_instance.sh" "$inst" "$MODEL" "$EFFORT" \
+        --max-budget "$budget" --max-inner-iterations "$MAX_INNER" \
+        >"$log" 2>&1
+    rc=$?
+  fi
   echo "[$(date '+%F %T')] END   $inst (exit $rc)"
 }
 
@@ -114,9 +122,11 @@ run_group() {
 if [[ $# -ge 1 ]]; then
   g=$(( ${1} - 1 ))
   if (( g < 0 || g >= NGROUPS )); then echo "group must be 1..${NGROUPS}" >&2; exit 1; fi
-  echo "Running group $((g+1))/${NGROUPS} only (sequential)."
+  : "${STREAM:=1}"   # single group: show run_instance.sh logs live (STREAM=0 to silence)
+  echo "Running group $((g+1))/${NGROUPS} only (sequential); streaming logs (also saved under ${BATCH_LOG_DIR}/)."
   run_group "$g"
 else
+: "${STREAM:=0}"   # parallel: per-instance detail goes to batch-logs/<instance>.log (5 streams can't interleave)
   echo "Launching ${NGROUPS} groups in parallel over ${#INSTANCES[@]} instances..."
   pids=()
   for g in $(seq 0 $((NGROUPS-1))); do
