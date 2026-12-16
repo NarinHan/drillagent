@@ -259,3 +259,6 @@ src/instrumentation/
 
 # macOS
 .DS_Store
+
+# prior-run logs must not ship in the fork (they leak answers into eval images)
+logs/
